@@ -28,8 +28,8 @@ ffmpeg -y -loglevel error -f concat -safe 0 -i "$TMP/list.txt" -i "$AUDIO" \
   -map 0:v -map 1:a -c:v libx264 -preset slow -crf 14 -tune animation -profile:v high -pix_fmt yuv420p \
   -c:a aac -b:a 256k -shortest -movflags +faststart "$OUT"
 WEB="${OUT%_master.mp4}.mp4"
-ffmpeg -y -loglevel error -i "$OUT" -c:v libx264 -preset slow -b:v 9000k -pass 1 -passlogfile "$TMP/2pass" -an -f mp4 /dev/null
-ffmpeg -y -loglevel error -i "$OUT" -c:v libx264 -preset slow -b:v 9000k -pass 2 -passlogfile "$TMP/2pass" -c:a aac -b:a 256k -movflags +faststart "$WEB"
+ffmpeg -y -loglevel error -i "$OUT" -c:v libx264 -preset slow -b:v 5000k -pass 1 -passlogfile "$TMP/2pass" -an -f mp4 /dev/null
+ffmpeg -y -loglevel error -i "$OUT" -c:v libx264 -preset slow -b:v 5000k -pass 2 -passlogfile "$TMP/2pass" -c:a aac -b:a 256k -movflags +faststart "$WEB"
 ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of compact "$WEB"
 ls -la "$OUT" "$WEB"
 echo RENDER_ALL_DONE
