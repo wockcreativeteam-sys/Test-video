@@ -25,3 +25,9 @@ out/dv/*_master.mp4
 out/dv/*_preview.mp4
 out/dv/stills/
 dv/audio/mix.wav
+
+# ZAYNICH: render scratch, master, uncompressed mix (regenerate with zaynich/tools/render_all.sh)
+out/zaynich/chunks/
+out/zaynich/stills/
+out/zaynich/*_master.mp4
+zaynich/audio/mix.wav
