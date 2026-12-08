@@ -5,9 +5,80 @@ first frame of `zaynich_open_the_window_2208x720.mp4`). They are the same beat t
 is built on (`zaynich/src/director.js`, `TM`). Rehearse with the film running and a visible
 timecode, not with counts.
 
-Previz: `out/zaynich/zaynich_stage_previz_two_performers_1080p.mp4`. It covers the opening and
-character section, the beams, the Z reveal and advance (0:00–1:04.5), then the Z takeover and brand
-reveal (1:28.9–1:50). The fortress section (1:04.5–1:28.9) is in the table below; the previz skips it.
+Previz: `out/zaynich/zaynich_stage_show_two_performers_1080p.mp4`. It runs the whole show (3:52):
+pre-show, act 1, act 2 with the countdown, the full film, and the finale.
+
+## The show
+
+| Show time | Section | What happens |
+|---|---|---|
+| 0:00–0:20 | **Pre-show: ignition** | The performers walk on in the dark. Four heartbeats run across the LED as an ECG line. Their arm circles paint rings of light. A lightning line joins them, then the V hit and a starburst. |
+| 0:20–1:03.5 | **Act 1: the invisible enemy** (110 BPM) | The LED is a microscope field full of glowing bacteria. Every PUSH bursts the bacteria where it lands. The SLAM sends a shockwave that clears the screen. The bacteria then come back armoured: strikes clang off them and flash red. The swarm closes in and the screen turns red. Blackout. |
+| 1:03.5–1:30 | **Act 2: two forces** | Darkness. A violet light ignites in A's right palm and a blue light in B's left. Their trails paint the LED ("TWO FORCES." / "ONE ANSWER."). Then a **countdown, 5-4-3-2-1**, with a hit on every number. On "1" the two lights fly into the centre of the screen and merge, and the film begins. |
+| 1:30–3:20 | **The film** (the anamorphic film, film time 0:00–1:50) | The film plays with a beat layer on top: LED-segment EQ towers in the black margins either side of the 3D frame that pulse at 120 BPM; frame flashes and shock rings on every sync hit; and 3D story words: THEY ADAPT · THEY MULTIPLY · STOP. · TWO FORCES. ONE ANSWER. · THEY BUILD A FORTRESS · CONTACT · BREAKTHROUGH. |
+| 3:20–3:52 | **Finale** (120 BPM) | The end card stays on, with rings pulsing behind each performer and hand trails. Claps, the drop, a full unison routine, then the build. The final hit lands at 3:48 with a flash. Fade out. |
+
+The LED content, music and choreography share one clock (`zaynich/stage/show.js`). The LED
+graphics follow the performers' hands, so the marks, the walking paths and the timing are fixed.
+Rehearse to the show track.
+
+The dancers never stand still unless the story says so: everything below runs on top of a constant
+groove (bounce on the beat, weight shift, torso and head). It is strongest in act 1, the film's chaos
+and the finale. It drops to zero only for the freeze, the act 1 collapse and the darkness before the
+two lights.
+
+### Pre-show (show time)
+
+| Time | LED | A (audience left) | B (audience right) |
+|---|---|---|---|
+| 0:01–0:06 | Dark, a dim horizon line | Walk on from the wing in six steps to the mark | Same, from the other wing |
+| 0:06.9 | — | Turn to the house, head down | Same |
+| 0:07.5 · 0:08.4 · 0:09.4 · 0:10.3 | **The heartbeat**: an ECG line, one spike per beat | Both fists pulse into the chest on each beat | Unison |
+| 0:12.6–0:16.6 | Hand trails and rings from the body | LIFT, then two big arm circles | Unison |
+| 0:17.2 | A lightning line hand to hand | Point at B | Point at A |
+| 0:18.3 | Light gathers at the centre | Point at the screen | Point at the screen |
+| **0:19.6** | **Starburst and flash** | **Gather, then V, arms up** | **Same** |
+
+### Act 1: the invisible enemy (110 BPM; one count = 0.545 s from 0:20)
+
+| Counts | LED | Both performers (B mirrors A) |
+|---|---|---|
+| 0–7 | Bacteria fade in ("EVERY DAY, IN EVERY ICU, / A SILENT WAR IS FOUGHT.") | Punch, punch, **lunge PUSH (burst)**, low SWEEP, open, SPLIT |
+| 8–16 | Bursts where the hands strike | Travel 2.5 m towards the centre with arm waves; **PUSH on 13 and 15** (B on 14 and 16, in canon) |
+| 16–24 | **Shockwave at count 24** clears the screen | SPLIT, LIFT, face the partner, PUSH, **SLAM** |
+| 25–31 | "BUT BACTERIA EVOLVE.": armoured, red | PUSH (it fails), knocked back, twice; shield |
+| 32–39 | "SOME HAVE LEARNED TO SURVIVE OUR STRONGEST MEDICINES." | Retreat to the mark fighting: SWEEP ×3, PUSH fails, shield |
+| 40–48 | "ANTIMICROBIAL RESISTANCE: one of the top global public health threats" | The long resisted PUSH; give ground; go down |
+| 50–70 | The swarm closes in; the screen turns red ("WHEN THE LAST LINES OF DEFENCE BEGIN TO FAIL…") | Low shield; one last PUSH fails; reach up; collapse |
+| 1:03.5 | Blackout | Still |
+
+### Act 2 and the countdown
+
+| Time | LED | A | B |
+|---|---|---|---|
+| 1:06.0 / 1:06.8 | A violet point / a blue point | Light in the right palm (light-orb prop) | Light in the left palm |
+| 1:07–1:10 | — | Rise | Rise |
+| 1:10.6–1:17.8 | Trails | Walk to centre, painting figure-eights | Same |
+| 1:18.4–1:23.4 | "TWO FORCES." / "ONE ANSWER." | Reach to B, raise the light, walk back to the mark | Mirror |
+| **1:24.0** | **5** | Left arm punches up | Mirror |
+| **1:25.2** | **4** | PUSH | Mirror |
+| **1:26.4** | **3** | SLAM | Mirror |
+| **1:27.6** | **2** | Gather, fists | Mirror |
+| **1:28.8** | **1**: the lights leave the hands, fly to the centre and merge | V, arms up (hand off the orb to the wing on the blackout) | Mirror |
+| 1:30.0 | The film starts | Relax; ready for the film's opening | Same |
+
+### Finale (120 BPM; one count = 0.5 s from 3:20)
+
+| Counts | Both performers |
+|---|---|
+| 0–7 | Claps on 2 and 4; step in |
+| 8–15 | **The drop**: SPLIT, V, punch, punch, lunge PUSH (burst), SLAM, open |
+| 16–32 | Travel to the centre with overhead waves; punches in canon; two arm circles; V |
+| 33–47 | Low floor sweeps, LIFT, SPLIT, then back out to frame the logo, punching |
+| 48–55 | The build: gather low |
+| **56 (3:48)** | **The final hit**: A's right arm diagonal up, B's left arm; hold to the end |
+
+The film cue sheet below is in **film timecode**: show time = film time + 1:30.
 
 ## Staging
 
@@ -36,7 +107,7 @@ reveal (1:28.9–1:50). The fortress section (1:04.5–1:28.9) is in the table b
   - The Z gets strong, symmetrical moves.
   - The fortress gets heavy, resisted moves.
 
-## Cue sheet
+## Film cue sheet (film timecode)
 
 ### 1. Opening: the world comes alive (0:00–0:11.5)
 
@@ -94,7 +165,7 @@ reveal (1:28.9–1:50). The fortress section (1:04.5–1:28.9) is in the table b
 | 1:01.0 | The Z advances | Step back; palms to the LED (1:01.7); lean back (1:02.3) | Step back; palms to the LED; lean back |
 | 1:03.05–1:04.4 | The Z keeps coming | Another small step back; lower the hands | Lower the hands |
 
-### 4. The fortress (1:04.5–1:28.9), from the brief
+### 4. The fortress (1:04.5–1:28.9)
 
 | LED | On screen | A | B |
 |---|---|---|---|

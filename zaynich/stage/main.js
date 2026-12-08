@@ -7,30 +7,14 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Performer } from './performer.js';
-import { poseA, poseB, CAPTIONS } from './choreo.js';
+import { showA, showB, CAPTIONS, FILM0, FILM1, END, T_LIGHT_A, T_LIGHT_B } from './show.js';
+import { LEDFX } from './ledfx.js';
 import { rng, smooth } from '../src/anim.js';
 
 const W = 1920, H = 1080, FPS = 24, FILM_FPS = 24;
-// the sample: the intro + the Z reveal, then the Z taking over and the brand reveal
-export const SEGS = [[0, 64.5], [88.9, 110]];
-const SAMPLE = SEGS.reduce((a, s) => a + s[1] - s[0], 0);
-const DIP = 0.45;
-function filmTime(s) {
-  let acc = 0;
-  for (const [a, b] of SEGS) {
-    if (s < acc + (b - a) || b === SEGS[SEGS.length - 1][1]) return Math.min(b, a + (s - acc));
-    acc += b - a;
-  }
-  return SEGS[0][0];
-}
-function dip(s) {
-  let acc = 0, k = 1;
-  for (let i = 0; i < SEGS.length - 1; i++) {
-    acc += SEGS[i][1] - SEGS[i][0];
-    k = Math.min(k, smooth(0, DIP, Math.abs(s - acc)));
-  }
-  return k;
-}
+const SAMPLE = END;
+const dip = () => 1;
+const filmTime = (s) => Math.min(110, Math.max(0, s - FILM0));
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('out');
@@ -62,9 +46,9 @@ const close = ['A', 'B'].map((n) => {
   return c;
 });
 
-const ledTex = new THREE.Texture();
+const fx = new LEDFX(1472, 480);
+const ledTex = new THREE.CanvasTexture(fx.canvas);
 ledTex.colorSpace = THREE.SRGBColorSpace;
-ledTex.flipY = false;
 ledTex.minFilter = THREE.LinearFilter;
 ledTex.generateMipmaps = false;
 const ledMat = new THREE.MeshBasicMaterial({ map: ledTex, toneMapped: false });
@@ -175,6 +159,13 @@ scene.add(hemi);
 // ---- performers on their marks (A audience-left, B audience-right)
 const pA = new Performer(scene, { x: -PX, y: SF, z: PZ, trim: '#c9a2ff' });
 const pB = new Performer(scene, { x: PX, y: SF, z: PZ, trim: '#2f9dff' });
+// act 2: a handheld light orb in A's right hand and B's left hand (a prop, not show lighting)
+const orbs = [['A', 'R', '#b48cff', T_LIGHT_A], ['B', 'L', '#3aa0ff', T_LIGHT_B]].map(([who, h, col, t0]) => {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(4), toneMapped: false }));
+  const l = new THREE.PointLight(new THREE.Color(col), 0, 6, 2);
+  scene.add(m, l);
+  return { who, h, m, l, t0 };
+});
 // marks on the floor (spike tape)
 for (const x of [-PX, PX]) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.03), new THREE.MeshBasicMaterial({ color: 0x2a2440 }));
@@ -220,7 +211,7 @@ function drawCaptions(ft) {
   cg.fillText('ZAYNICH LAUNCH  ·  STAGE PREVIZ  ·  TWO PERFORMERS', 48, 56);
   cg.font = '400 18px "Inter Display"';
   cg.fillStyle = 'rgba(200,190,235,0.7)';
-  cg.fillText(`LED ${fmt(ft)}`, W - 210, 56);
+  cg.fillText(ft >= FILM0 && ft < FILM1 ? `SHOW ${fmt(ft)} · FILM ${fmt(ft - FILM0)}` : `SHOW ${fmt(ft)}`, W - (ft >= FILM0 && ft < FILM1 ? 430 : 210), 56);
   if ('letterSpacing' in cg) cg.letterSpacing = '0px';
   // the cue strip
   const y0 = MAIN_H;
@@ -295,19 +286,50 @@ sampleC.width = 6;
 sampleC.height = 2;
 const sg = sampleC.getContext('2d', { willReadFrequently: true });
 const zone = [new THREE.Color(), new THREE.Color(), new THREE.Color()];
-let loadedIdx = -1;
-async function setLED(ft) {
-  const i = Math.max(0, Math.min(Math.round(ft * FILM_FPS), Math.round(110 * FILM_FPS) - 1));
-  if (i === loadedIdx) return;
+let loadedIdx = -1, filmBmp = null, endCard = null;
+async function frameBitmap(i) {
   const r = await fetch(`../../out/zaynich/stage_led/f${String(i).padStart(5, '0')}.jpg`);
-  if (!r.ok) return;
-  const bmp = await createImageBitmap(await r.blob(), { imageOrientation: 'flipY' });
-  if (ledTex.image && ledTex.image.close) ledTex.image.close();
-  ledTex.image = bmp;
+  if (!r.ok) return null;
+  return createImageBitmap(await r.blob());
+}
+// performers' hands and body, projected from the audience seat onto the LED (LED design px)
+const hcache = new Map();
+const cam = camera.position;
+function toLED(p) {
+  const k = cam.z / (cam.z - p.z);
+  const x = cam.x + (p.x - cam.x) * k, y = cam.y + (p.y - cam.y) * k;
+  return [((x + LW / 2) / LW) * 2208, (1 - (y - SF) / LH) * 720];
+}
+function hands(t) {
+  const key = Math.round(t * 48);
+  if (hcache.has(key)) return hcache.get(key);
+  const out = {};
+  for (const [P, n, fn] of [[pA, 'A', showA], [pB, 'B', showB]]) {
+    const q = fn(key / 48);
+    P.apply(q);
+    const c = P.base.clone().add(new THREE.Vector3(q.root[0], 1.35 - q.crouch * 0.34, q.root[1]));
+    out[n] = { R: toLED(P.hands.R.g.position), L: toLED(P.hands.L.g.position), C: toLED(c) };
+  }
+  if (hcache.size > 4000) hcache.clear();
+  hcache.set(key, out);
+  return out;
+}
+async function setLED(S) {
+  if (S >= FILM0 && S < FILM1) {
+    const i = Math.max(0, Math.min(Math.round((S - FILM0) * FILM_FPS), Math.round(110 * FILM_FPS) - 1));
+    if (i !== loadedIdx) {
+      const b = await frameBitmap(i);
+      if (b) {
+        if (filmBmp && filmBmp.close) filmBmp.close();
+        filmBmp = b;
+        loadedIdx = i;
+      }
+    }
+  } else if (S >= FILM1 && !endCard) endCard = await frameBitmap(Math.round(106 * FILM_FPS));
+  fx.draw(S, filmBmp, endCard, hands);
   ledTex.needsUpdate = true;
-  loadedIdx = i;
-  // the screen's light, by zone (the canvas flipped the image: sample the top row of the flipped)
-  sg.drawImage(bmp, 0, 0, 6, 2);
+  // the screen's light, by zone
+  sg.drawImage(fx.canvas, 0, 0, 6, 2);
   const d = sg.getImageData(0, 0, 6, 2).data;
   for (let z = 0; z < 3; z++) {
     let r0 = 0, g0 = 0, b0 = 0;
@@ -322,9 +344,18 @@ async function setLED(ft) {
 }
 
 function apply(s) {
-  const ft = filmTime(s);
-  pA.apply(poseA(ft));
-  pB.apply(poseB(ft));
+  const ft = s;
+  pA.apply(showA(s));
+  pB.apply(showB(s));
+  for (const o of orbs) {
+    const on = smooth(o.t0, o.t0 + 1.0, s) * (1 - smooth(88.75, 88.9, s));
+    const P = o.who === 'A' ? pA : pB;
+    o.m.position.copy(P.hands[o.h].g.position);
+    o.m.visible = on > 0.01;
+    o.m.scale.setScalar(0.3 + 0.7 * on);
+    o.l.position.copy(o.m.position);
+    o.l.intensity = 6 * on;
+  }
   const avg = new THREE.Color().add(zone[0]).add(zone[1]).add(zone[2]).multiplyScalar(1 / 3);
   spill.forEach((l, i) => {
     l.color.copy(zone[i]).multiplyScalar(1 / Math.max(0.05, Math.max(zone[i].r, zone[i].g, zone[i].b)));
@@ -336,7 +367,7 @@ function apply(s) {
 }
 
 async function renderAt(s) {
-  await setLED(filmTime(s));
+  await setLED(s);
   apply(s);
   renderer.setViewport(0, 0, W, H);
   renderer.setScissorTest(false);
@@ -372,7 +403,7 @@ const px = new Uint8Array(W * H * 4);
 window.__film = {
   fps: FPS,
   frames: Math.round(SAMPLE * FPS),
-  W, H, SEGS,
+  W, H,
   ready: fontsReady,
   async still(t) {
     await renderAt(t);

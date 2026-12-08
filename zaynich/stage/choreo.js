@@ -136,16 +136,60 @@ const A = [
   [62.8, { liftR: 0.1, root: [-0.12, 0.35] }, 'out'],
   [63.05, { liftR: 0, root: [-0.15, 0.45] }, 'in2'],
   [64.4, { ...both('relax'), lean: -4, palmR: [-1, 0, 0], palmL: [1, 0, 0] }, 'io'],
-  // ===== (the fortress sequence, 64.5 - 89 s, sits here: see CHOREOGRAPHY.md) =====
+  // ===== the fortress (64.5 - 88.9) =====
+  [64.6, {}],
+  [65.6, { fR: [0.28, 0.02], fL: [-0.28, 0.02], crouch: 0.55, lean: 26, hR: [0.08, -0.62, 0.3], hL: [-0.08, -0.62, 0.3], palmR: DOWN, palmL: DOWN, yaw: FA }, 'io'],
+  [66.1, { crouch: 0.72, hR: [0.1, -0.74, 0.36], hL: [-0.1, -0.74, 0.36] }, 'out5'], // green slams: SLAM
+  [66.6, {}],
+  [69.4, { crouch: 0.05, lean: 4, hR: [0.2, 0.08, 0.34], hL: [-0.2, 0.08, 0.34], palmR: FWD, palmL: FWD }, 'sio'], // LIFT the wall
+  [69.6, { ...both('push'), lean: 10 }, 'out5'], // PUSH it into place
+  [70.2, {}],
+  [71.0, { hR: [0.18, 0.2, 0.55], hL: [-0.18, -0.12, 0.55] }, 'io'],
+  [72.0, { hR: [0.18, -0.12, 0.55], hL: [-0.18, 0.2, 0.55] }, 'io'],
+  [73.0, { hR: [0.18, 0.2, 0.55], hL: [-0.18, -0.12, 0.55] }, 'io'],
+  [73.8, { ...both('push') }, 'io'],
+  // rod binds: pull the belt tight, twice
+  [74.1, {}],
+  [74.6, { hR: [-0.15, 0.0, 0.5], hL: [-0.55, 0.0, 0.3], fistR: 1, fistL: 1 }, 'io'],
+  [75.2, { ...both('chest'), lean: -10 }, 'out'],
+  [75.7, { hR: [-0.15, 0.0, 0.5], hL: [-0.55, 0.0, 0.3], lean: 0 }, 'io'],
+  [76.3, { ...both('chest'), lean: -10 }, 'out'],
+  [76.9, { ...both('waist'), lean: 0 }, 'io'],
+  // dome: the arch
+  [77.2, { hR: [0.12, 0.6, 0.1], hL: [-0.12, 0.6, 0.1], fistR: 0, fistL: 0, palmR: [-1, 0, 0], palmL: [1, 0, 0], head: [-20, 0] }, 'io'],
+  [78.6, { hR: [0.46, 0.5, 0.1], hL: [-0.46, 0.5, 0.1] }, 'sio'],
+  [79.1, {}],
+  [80.0, { hR: [0.2, -0.3, 0.15], hL: [-0.2, -0.3, 0.15], head: [0, 0], yaw: FAL, palmR: FWD, palmL: FWD }, 'sio'],
+  // contact: hold it
+  [80.5, { ...both('push'), crouch: 0.35, lean: 22 }, 'out5'],
+  [81.0, {}],
+  [81.3, { hL: [-0.12, -0.1, 0.2] }, 'out'], // repair the cracks
+  [81.6, { hL: ml(R.push) }, 'out'],
+  [81.9, { hR: [0.17, -0.15, 0.55] }, 'io'],
+  [82.3, { ...both('push') }, 'out5'],
+  [83.0, { hR: [0.15, -0.02, 0.4], hL: [-0.15, -0.02, 0.4], lean: 10 }, 'io'], // elbows give
+  [83.25, { liftL: 0.1, root: [-0.2, 0.55] }, 'out'],
+  [83.5, { liftL: 0, root: [-0.25, 0.65] }, 'in2'],
+  [84.0, { ...both('push'), lean: 24 }, 'out5'],
+  // collapse
+  [84.9, {}],
+  [85.2, { ...both('chest'), fistR: 1, fistL: 1, lean: -6 }, 'out5'], // snap back
+  [85.45, { liftR: 0.1, root: [-0.25, 0.75] }, 'out'],
+  [85.7, { liftR: 0, root: [-0.25, 0.85] }, 'in2'],
+  [86.2, { hR: [0.4, 0.0, 0.4], hL: [-0.4, 0.0, 0.4] }, 'io'], // the rod: pull...
+  [86.5, { ...both('chest'), lean: -10 }, 'out'],
+  [86.75, { ...both('relax'), fistR: 0, fistL: 0, lean: 0 }, 'in'], // ...release, arms drop
+  [87.3, { hR: [0.3, 0.5, 0.1], hL: [-0.3, 0.5, 0.1], palmR: [-1, 0, 0], palmL: [1, 0, 0] }, 'io'], // the dome
+  [88.6, { crouch: 0.62, lean: 34, head: [30, 0], ...both('down'), root: [-0.25, 0.85] }, 'sio'], // ...collapses
   // ---- the Z takes over: rise from the defeated position
-  [88.9, { crouch: 0.62, lean: 34, head: [30, 0], ...both('down'), palmR: [-1, 0, 0], palmL: [1, 0, 0], root: [-0.15, 0.45] }, 'hold'],
+  [88.9, { crouch: 0.62, lean: 34, head: [30, 0], ...both('down'), palmR: [-1, 0, 0], palmL: [1, 0, 0], root: [-0.25, 0.85] }, 'hold'],
   [89.4, {}],
   [91.0, { crouch: 0, lean: 0, head: [-6, 0], ...both('relax') }, 'sio'],
-  [91.35, { liftL: 0.08, root: [-0.17, 0.55] }, 'out'],
-  [91.6, { liftL: 0, root: [-0.2, 0.65] }, 'in2'],
+  [91.35, { liftL: 0.08, root: [-0.27, 0.92] }, 'out'],
+  [91.6, { liftL: 0, root: [-0.3, 1.0] }, 'in2'],
   [95.3, {}],
-  [95.6, { liftR: 0.08, root: [-0.22, 0.75] }, 'out'],
-  [95.85, { liftR: 0, root: [-0.25, 0.85], head: [-12, 0] }, 'in2'], // the last step back, together
+  [95.6, { liftR: 0.08, root: [-0.32, 1.07] }, 'out'],
+  [95.85, { liftR: 0, root: [-0.35, 1.15], head: [-12, 0] }, 'in2'], // the last step back, together
   // ---- final Z formation
   [100.0, {}],
   [101.2, { hR: R.diagUp, hL: [-0.18, -0.36, 0.04], palmR: FWD }, 'sio'],
@@ -239,6 +283,16 @@ const B = [
   [61.7, { ...both('push'), palmR: FWD, palmL: FWD }, 'io'],
   [62.3, { lean: -12 }, 'io'],
   [64.4, { ...both('relax'), lean: -4, palmR: [-1, 0, 0], palmL: [1, 0, 0] }, 'io'],
+  // ---- fortress: mirror of A, but B draws yellow's network (70 - 74)
+  ...A.filter((k) => k[0] >= 64.6 && k[0] <= 69.6).map(M),
+  [70.2, {}],
+  [70.7, { hR: [-0.3, 0.02, 0.42], twist: -14 }, 'io'], // SWEEP right arm
+  [71.3, { hL: [0.3, 0.02, 0.42], hR: [0.5, -0.1, 0.3], twist: 14 }, 'io'], // SWEEP left arm
+  [71.9, { hR: [-0.3, 0.06, 0.42], twist: -14 }, 'io'],
+  [72.5, { hL: [0.3, 0.06, 0.42], hR: [0.5, -0.1, 0.3], twist: 14 }, 'io'],
+  [73.2, { hR: [0.05, 0.0, 0.42], hL: [-0.05, 0.0, 0.42], twist: 0 }, 'io'],
+  [73.9, { hR: [0.55, 0.35, 0.2], hL: [-0.55, 0.35, 0.2] }, 'out'], // top pass: open diagonally
+  ...A.filter((k) => k[0] >= 74.1 && k[0] < 88.9).map(M),
   // ---- the Z takes over / final formation: the mirror of A
   ...A.filter((k) => k[0] >= 88.9).map(M),
 ];
@@ -255,6 +309,7 @@ function build(keys) {
   return (t) => Object.fromEntries(Object.entries(T).map(([k, tr]) => [k, tr.at(t)]));
 }
 
+export { A as KEYS_A, B as KEYS_B, mirror, R as POS, ml, both, build, FA, FAL };
 export const poseA = build(A);
 export const poseB = build(B);
 
