@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # HUMANITY WINS: renders the LED content (2208x720 @ 24 fps, 162 s) and the stage previz (1920x1080) with the score.
-# Usage: render_epic.sh led | stage | all
+# Usage: render_epic.sh led | stage | all   (the stage page leaks memory per frame: keep its chunks short)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 WORKERS="${WORKERS:-3}"
@@ -27,8 +27,8 @@ if [ "$1" = led ] || [ "$1" = all ]; then
   echo LED_DONE
 fi
 if [ "$1" = stage ] || [ "$1" = all ]; then
-  [ -n "${SKIP_VIDEO:-}" ] || chunks /zaynich/stage/epic.html 1920x1080 stage 9
-  for c in $(seq 0 8); do echo "file '$(pwd)/$TMP/stage_$c.mkv'"; done > "$TMP/list_stage.txt"
+  [ -n "${SKIP_VIDEO:-}" ] || chunks /zaynich/stage/epic.html 1920x1080 stage 18
+  for c in $(seq 0 17); do echo "file '$(pwd)/$TMP/stage_$c.mkv'"; done > "$TMP/list_stage.txt"
   ffmpeg -v error -y -f concat -safe 0 -i "$TMP/list_stage.txt" -i zaynich/audio/epic_mix.wav -map 0:v -map 1:a \
     -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart \
     out/zaynich/zaynich_humanity_wins_stage_previz_1080p.mp4

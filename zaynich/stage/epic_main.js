@@ -403,12 +403,12 @@ function apply(s) {
     l.position.copy(P.hands.R.g.position).lerp(P.hands.L.g.position, 0.5);
     l.intensity = 8 * gl_;
   }
-  const avg = new THREE.Color().add(zone[0]).add(zone[1]).add(zone[2]).multiplyScalar(1 / 3);
+  const avg = new THREE.Color(0, 0, 0).add(zone[0]).add(zone[1]).add(zone[2]).multiplyScalar(1 / 3);
   spill.forEach((l, i) => {
     l.color.copy(zone[i]).multiplyScalar(1 / Math.max(0.05, Math.max(zone[i].r, zone[i].g, zone[i].b)));
     l.intensity = 34 * (0.2126 * zone[i].r + 0.7152 * zone[i].g + 0.0722 * zone[i].b) + 0.2;
   });
-  hazeMat.color.copy(avg).multiplyScalar(0.55);
+  hazeMat.color.copy(avg).multiplyScalar(0.8);
   movingHeads(s, pA.base.clone().add(new THREE.Vector3(showA(s).root[0], 0, showA(s).root[1])), pB.base.clone().add(new THREE.Vector3(showB(s).root[0], 0, showB(s).root[1])));
   drawCaptions(ft);
   fadeMat.opacity = 1 - dip(s);
