@@ -31,3 +31,5 @@ out/zaynich/chunks/
 out/zaynich/stills/
 out/zaynich/*_master.mp4
 zaynich/audio/mix.wav
+out/zaynich/stage_led/
+out/zaynich/stage_chunks/

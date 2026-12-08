@@ -23,7 +23,9 @@ const opt = (k, d) => {
   const i = args.indexOf('--' + k);
   return i >= 0 ? args[i + 1] : d;
 };
-const W = 2208, H = 720;
+const SIZE = (opt('size', '2208x720')).split('x').map(Number);
+const W = SIZE[0], H = SIZE[1];
+const PAGE = opt('page', '/zaynich/index.html');
 
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png',
@@ -77,7 +79,7 @@ page.on('console', (m) => {
 page.on('pageerror', (e) => console.error('[pageerror]', e.message));
 const only = opt('only', null);
 const extra = opt('q', '');
-await page.goto(`http://127.0.0.1:${port}/zaynich/index.html?render=1${only ? '&only=' + only : ''}${extra ? '&' + extra : ''}`);
+await page.goto(`http://127.0.0.1:${port}${PAGE}?render=1${only ? '&only=' + only : ''}${extra ? '&' + extra : ''}`);
 await page.waitForFunction(() => window.__film, null, { timeout: 120000 });
 await page.evaluate(() => window.__film.ready);
 const info = await page.evaluate(() => ({ fps: window.__film.fps, frames: window.__film.frames }));
@@ -126,8 +128,8 @@ if (mode === 'video') {
   fs.mkdirSync(dir, { recursive: true });
   for (const t of times) {
     const t0 = Date.now();
-    const url = await page.evaluate(([tt, s, sc]) => {
-      window.__film.still(tt, s ? +s : undefined);
+    const url = await page.evaluate(async ([tt, s, sc]) => {
+      await window.__film.still(tt, s ? +s : undefined);
       const src = document.getElementById('out');
       if (!sc || sc === 1) return src.toDataURL('image/jpeg', 0.92);
       const c = document.createElement('canvas');
