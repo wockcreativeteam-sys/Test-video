@@ -22,12 +22,12 @@ if [ "$1" = led ] || [ "$1" = all ]; then
   [ -s zaynich/audio/epic_mix.wav ] || python3 -I zaynich/audio/epic.py zaynich/audio/
   ffmpeg -v error -y -f concat -safe 0 -i "$TMP/list_led.txt" -c:v copy "$TMP/led_master.mkv"
   ffmpeg -v error -y -i "$TMP/led_master.mkv" -vf scale=1472:480:flags=lanczos -q:v 3 -start_number 0 "$LEDDIR/f%05d.jpg"
-  ffmpeg -v error -y -i "$TMP/led_master.mkv" -i zaynich/audio/epic_mix.wav -map 0:v -map 1:a -c:v libx264 -preset medium -crf 18 \
+  ffmpeg -v error -y -i "$TMP/led_master.mkv" -i zaynich/audio/epic_mix.wav -map 0:v -map 1:a -c:v libx264 -preset medium -crf 22 \
     -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart out/zaynich/zaynich_humanity_wins_led_2208x720.mp4
   echo LED_DONE
 fi
 if [ "$1" = stage ] || [ "$1" = all ]; then
-  [ -n "${SKIP_VIDEO:-}" ] || chunks /zaynich/stage/index.html 1920x1080 stage 9
+  [ -n "${SKIP_VIDEO:-}" ] || chunks /zaynich/stage/epic.html 1920x1080 stage 9
   for c in $(seq 0 8); do echo "file '$(pwd)/$TMP/stage_$c.mkv'"; done > "$TMP/list_stage.txt"
   ffmpeg -v error -y -f concat -safe 0 -i "$TMP/list_stage.txt" -i zaynich/audio/epic_mix.wav -map 0:v -map 1:a \
     -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart \
