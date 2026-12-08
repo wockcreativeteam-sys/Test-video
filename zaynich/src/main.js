@@ -22,6 +22,7 @@ import { ZMark, glowTex } from './zmark.js';
 import { Beams } from './beams.js';
 import { Fortress } from './fortress.js';
 import { Overlay } from './overlay.js';
+import { LEDFrame } from './ledframe.js';
 import { direct, DURATION, history, TM, FOOTFALLS } from './director.js';
 
 const params = new URLSearchParams(location.search);
@@ -122,6 +123,10 @@ const zmark = new ZMark(fgRoot);
 const beams = new Beams(fgRoot);
 const fortress = new Fortress(fgRoot);
 const overlay = new Overlay(under, over, { W, H, WIN, BEZEL });
+// the LED boundary: a physical frame in the same space, drawn before the foreground so that
+// whatever comes out of the corridor covers it
+const frameScene = new THREE.Scene();
+const ledFrame = new LEDFrame(frameScene);
 // the pinpoint at the vanishing point and the head of the travelling line
 const glowSprite = (c, s) => {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: c, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
@@ -168,6 +173,7 @@ class StagePass extends Pass {
     rt.scissorTest = false;
     r.setRenderTarget(rt);
     r.clearDepth();
+    r.render(frameScene, camera);
     r.clippingPlanes = clipCeil ? [floorKeep, ceilKeep] : [floorKeep];
     r.render(fg, camera);
     r.clippingPlanes = [];
@@ -215,7 +221,11 @@ function apply(t) {
   beams.apply(F.beams, t);
   fortress.apply(F.fortress, t);
   overlay.apply(F.overlay, t);
-  overlay.bezelGlow(F.bezelGlow || 0);
+  {
+    const lv = Math.min(1, F.corridor.frameI[0]) * (F.frameLevel ?? 1);
+    const sw = t < 8.2 ? -20 : ((t - 8.2) % 13) * 7 - 9;
+    ledFrame.apply(lv, F.bezelGlow || 0, t, sw);
+  }
   const L = F.lights;
   hemi.intensity = L.hemi;
   key.intensity = L.key;

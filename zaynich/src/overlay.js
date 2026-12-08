@@ -43,31 +43,11 @@ export class Overlay {
     this.W = W;
     this.H = H;
     this.WIN = WIN;
-    // bezel: a dark frame with a faint inner lip
-    const sh = new THREE.Shape();
-    const B = BEZEL;
-    sh.moveTo(WIN.x0 - B, -(WIN.y0 - B));
-    sh.lineTo(WIN.x1 + B, -(WIN.y0 - B));
-    sh.lineTo(WIN.x1 + B, -(WIN.y1 + B));
-    sh.lineTo(WIN.x0 - B, -(WIN.y1 + B));
-    const hole = new THREE.Path();
-    hole.moveTo(WIN.x0, -WIN.y0);
-    hole.lineTo(WIN.x0, -WIN.y1);
-    hole.lineTo(WIN.x1, -WIN.y1);
-    hole.lineTo(WIN.x1, -WIN.y0);
-    sh.holes.push(hole);
-    this.bezelMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#1d1c22') });
-    under.add(new THREE.Mesh(new THREE.ShapeGeometry(sh), this.bezelMat));
-    const lipM = new THREE.MeshBasicMaterial({ color: new THREE.Color('#2b2a31') });
-    const lw = 2;
-    under.add(quad(WIN.x0 - B, WIN.y0 - B, WIN.x1 - WIN.x0 + 2 * B, lw, lipM));
-    under.add(quad(WIN.x0 - B, WIN.y1 + B - lw, WIN.x1 - WIN.x0 + 2 * B, lw, lipM));
-    under.add(quad(WIN.x0 - B, WIN.y0 - B, lw, WIN.y1 - WIN.y0 + 2 * B, lipM));
-    under.add(quad(WIN.x1 + B - lw, WIN.y0 - B, lw, WIN.y1 - WIN.y0 + 2 * B, lipM));
-
+    // (the LED boundary itself is now a 3D object: see ledframe.js)
+    void BEZEL;
     // flash (additive) and fade (black)
     this.flashMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthTest: false });
-    over.add(quad(WIN.x0 - 6, WIN.y0 - 6, WIN.x1 - WIN.x0 + 12, WIN.y1 - WIN.y0 + 12, this.flashMat));
+    over.add(quad(WIN.x0, WIN.y0, WIN.x1 - WIN.x0, WIN.y1 - WIN.y0, this.flashMat));
     this.fadeMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthTest: false });
     const fq = quad(0, 0, W, H, this.fadeMat);
     fq.renderOrder = 100;
@@ -95,9 +75,7 @@ export class Overlay {
   }
 
   // light spilling onto the physical frame from objects right in front of it
-  bezelGlow(k) {
-    this.bezelMat.color.setRGB(0.0123 + 0.05 * k, 0.0116 + 0.03 * k, 0.016 + 0.11 * k);
-  }
+  bezelGlow() {}
 
   apply(o, t) {
     this.flashMat.opacity = o.flash || 0;
