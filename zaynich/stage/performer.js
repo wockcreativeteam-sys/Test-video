@@ -14,7 +14,7 @@ export const NEUTRAL = {
   yaw: 0, root: [0, 0], crouch: 0, lean: 0, twist: 0, side: 0, head: [0, 0],
   hR: [0.21, -0.56, 0.03], hL: [-0.21, -0.56, 0.03],
   palmR: [-1, 0, 0], palmL: [1, 0, 0], fistR: 0, fistL: 0,
-  fR: [0.17, 0], fL: [-0.17, 0], liftR: 0, liftL: 0,
+  fR: [0.17, 0], fL: [-0.17, 0], liftR: 0, liftL: 0, jump: 0,
 };
 
 function ik(A, T, l1, l2, pole, outMid, outEnd) {
@@ -107,7 +107,7 @@ export class Performer {
   }
 
   apply(P) {
-    const root = this.base.clone().add(new THREE.Vector3(P.root[0], 0, P.root[1]));
+    const root = this.base.clone().add(new THREE.Vector3(P.root[0], P.jump || 0, P.root[1]));
     // body frames: canonical facing +z, performer's right = -x
     const qYaw = new THREE.Quaternion().setFromAxisAngle(UP, P.yaw * D2R);
     const qT = qYaw.clone()

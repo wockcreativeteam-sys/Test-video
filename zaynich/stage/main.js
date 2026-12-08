@@ -7,14 +7,13 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Performer } from './performer.js';
-import { showA, showB, CAPTIONS, FILM0, FILM1, END, T_LIGHT_A, T_LIGHT_B } from './show.js';
-import { LEDFX } from './ledfx.js';
+import { showA, showB, CAPTIONS, END, filmTimeAt, glowAt } from './story.js';
+import { LEDStory } from './ledstory.js';
 import { rng, smooth } from '../src/anim.js';
 
 const W = 1920, H = 1080, FPS = 24, FILM_FPS = 24;
 const SAMPLE = END;
 const dip = () => 1;
-const filmTime = (s) => Math.min(110, Math.max(0, s - FILM0));
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('out');
@@ -46,7 +45,7 @@ const close = ['A', 'B'].map((n) => {
   return c;
 });
 
-const fx = new LEDFX(1472, 480);
+const fx = new LEDStory(1472, 480);
 const ledTex = new THREE.CanvasTexture(fx.canvas);
 ledTex.colorSpace = THREE.SRGBColorSpace;
 ledTex.minFilter = THREE.LinearFilter;
@@ -159,12 +158,11 @@ scene.add(hemi);
 // ---- performers on their marks (A audience-left, B audience-right)
 const pA = new Performer(scene, { x: -PX, y: SF, z: PZ, trim: '#c9a2ff' });
 const pB = new Performer(scene, { x: PX, y: SF, z: PZ, trim: '#2f9dff' });
-// act 2: a handheld light orb in A's right hand and B's left hand (a prop, not show lighting)
-const orbs = [['A', 'R', '#b48cff', T_LIGHT_A], ['B', 'L', '#3aa0ff', T_LIGHT_B]].map(([who, h, col, t0]) => {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(4), toneMapped: false }));
-  const l = new THREE.PointLight(new THREE.Color(col), 0, 6, 2);
-  scene.add(m, l);
-  return { who, h, m, l, t0 };
+// the power after the thunder: a glow around each performer (their arm trims flare too)
+const auras = [['#b48cff', -PX], ['#3aa0ff', PX]].map(([col]) => {
+  const l = new THREE.PointLight(new THREE.Color(col), 0, 5, 2);
+  scene.add(l);
+  return l;
 });
 // marks on the floor (spike tape)
 for (const x of [-PX, PX]) {
@@ -211,7 +209,7 @@ function drawCaptions(ft) {
   cg.fillText('ZAYNICH LAUNCH  ·  STAGE PREVIZ  ·  TWO PERFORMERS', 48, 56);
   cg.font = '400 18px "Inter Display"';
   cg.fillStyle = 'rgba(200,190,235,0.7)';
-  cg.fillText(ft >= FILM0 && ft < FILM1 ? `SHOW ${fmt(ft)} · FILM ${fmt(ft - FILM0)}` : `SHOW ${fmt(ft)}`, W - (ft >= FILM0 && ft < FILM1 ? 430 : 210), 56);
+  cg.fillText(`SHOW ${fmt(ft)}`, W - 210, 56);
   if ('letterSpacing' in cg) cg.letterSpacing = '0px';
   // the cue strip
   const y0 = MAIN_H;
@@ -286,7 +284,7 @@ sampleC.width = 6;
 sampleC.height = 2;
 const sg = sampleC.getContext('2d', { willReadFrequently: true });
 const zone = [new THREE.Color(), new THREE.Color(), new THREE.Color()];
-let loadedIdx = -1, filmBmp = null, endCard = null;
+let loadedIdx = -1, filmBmp = null, backdrop = null;
 async function frameBitmap(i) {
   const r = await fetch(`../../out/zaynich/stage_led/f${String(i).padStart(5, '0')}.jpg`);
   if (!r.ok) return null;
@@ -315,8 +313,10 @@ function hands(t) {
   return out;
 }
 async function setLED(S) {
-  if (S >= FILM0 && S < FILM1) {
-    const i = Math.max(0, Math.min(Math.round((S - FILM0) * FILM_FPS), Math.round(110 * FILM_FPS) - 1));
+  if (!backdrop) backdrop = await frameBitmap(195); // the lit corridor, empty (film 8.1 s)
+  const ft = filmTimeAt(S);
+  if (ft !== null) {
+    const i = Math.max(0, Math.min(Math.round(ft * FILM_FPS), Math.round(110 * FILM_FPS) - 1));
     if (i !== loadedIdx) {
       const b = await frameBitmap(i);
       if (b) {
@@ -325,8 +325,8 @@ async function setLED(S) {
         loadedIdx = i;
       }
     }
-  } else if (S >= FILM1 && !endCard) endCard = await frameBitmap(Math.round(106 * FILM_FPS));
-  fx.draw(S, filmBmp, endCard, hands);
+  }
+  fx.draw(S, filmBmp, backdrop, hands);
   ledTex.needsUpdate = true;
   // the screen's light, by zone
   sg.drawImage(fx.canvas, 0, 0, 6, 2);
@@ -347,14 +347,11 @@ function apply(s) {
   const ft = s;
   pA.apply(showA(s));
   pB.apply(showB(s));
-  for (const o of orbs) {
-    const on = smooth(o.t0, o.t0 + 1.0, s) * (1 - smooth(88.75, 88.9, s));
-    const P = o.who === 'A' ? pA : pB;
-    o.m.position.copy(P.hands[o.h].g.position);
-    o.m.visible = on > 0.01;
-    o.m.scale.setScalar(0.3 + 0.7 * on);
-    o.l.position.copy(o.m.position);
-    o.l.intensity = 6 * on;
+  const gl_ = glowAt(s);
+  for (const [P, l, tr] of [[pA, auras[0], '#c9a2ff'], [pB, auras[1], '#2f9dff']]) {
+    P.trimMat.color.set(tr).multiplyScalar(2.2 + 5 * gl_);
+    l.position.copy(P.hands.R.g.position).lerp(P.hands.L.g.position, 0.5);
+    l.intensity = 8 * gl_;
   }
   const avg = new THREE.Color().add(zone[0]).add(zone[1]).add(zone[2]).multiplyScalar(1 / 3);
   spill.forEach((l, i) => {

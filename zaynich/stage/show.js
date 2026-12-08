@@ -361,3 +361,4 @@ export const CAPTIONS = [
   [bf(48), 'FINALE — THE FINAL HIT', 'Gather · right arm high on the hit · hold', 'Gather · left arm high on the hit · hold'],
 ].sort((a, b) => a[0] - b[0]);
 void smooth; void clamp; void FAL;
+export { A0 as PRE_A, B0 as PRE_B, walk, circles };
